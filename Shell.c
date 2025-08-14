@@ -57,7 +57,7 @@ shell_writer_t shell_writer = 0;
 shell_prompter_t prompt_cb = 0;
 char shell_prompt_buf[CONFIG_SHELL_MAX_PROMPT];
 struct shell_outbuffer_data * obhandle = 0;
-bool initialized = false;
+static bool shell_initialized = false;
 
 /*-------------------------------------------------------------*
  *		Internal function prototypes			*
@@ -106,7 +106,7 @@ bool shell_init(shell_reader_t reader, shell_writer_t writer, char * msg)
 
 	shell_reader = reader;
 	shell_writer = writer;
-	initialized = true;
+	shell_initialized = true;
 
 	// Print Message and draw command prompt
 	if (msg != 0) {
@@ -172,9 +172,9 @@ void shell_unregister_all()
 
 void shell_putc(char c)
 {
-	if (initialized != false && shell_writer != 0)
+	if (shell_initialized != false && shell_writer != 0)
 		shell_writer(c);
-	if (initialized != false && obhandle != 0) {
+	if (shell_initialized != false && obhandle != 0) {
 		// Keep track of last byte
 		obhandle->buffertimer = millis();
 		// Empty buffer if it´s full before storing anything else
@@ -311,7 +311,7 @@ void shell_task()
 	int argc = 0;
 	char rxchar = 0;
 
-	if (!initialized)
+	if (!shell_initialized)
 		return;
 
 	// Process buffered output if enabled
